@@ -28,8 +28,8 @@ extruded along Z to a chosen length.
 - Rear gap depth (front-to-back opening): ~29.0 mm (varies with lid placement)
 
 ## Printer assumptions
-- Nozzle: 0.4 mm
-- Layer height: 0.2 mm
+- Nozzle: 0.6 mm
+- Layer height: 0.32 mm
 - Material: PETG (clear preferred)
 - Min wall thickness: 1.2 mm
 - Typical clearance (slip fit): 0.20–0.60 mm (tune to printer/material)
