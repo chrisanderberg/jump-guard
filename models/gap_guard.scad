@@ -16,8 +16,8 @@ lid_t = 3.0;
 lid_top_below_rim = 1.0;
 lid_clearance = 0.5;
 inner_drop = 20.0;
-chamfer = 0.8;
-$fn = 64;
+chamfer = 0;   // no chamfer; profile uses square()/rectangular extrusion so $fn has no effect
+// $fn = 64;
 debug = false;
 
 // ---------- Model ----------

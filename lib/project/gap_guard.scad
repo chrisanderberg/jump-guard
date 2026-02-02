@@ -3,7 +3,22 @@
 // Origin (0,0): top edge of tank glass at inner back corner; +X into tank, -Y down.
 // Profile is X-Y; extrusion is along +Z.
 
+// ---------- 2D helpers (clip channel and tongue bar; used by profile and debug) ----------
+module clip_channel_2d(channel_width, wall_t, clip_h) {
+  union() {
+    translate([-(channel_width + wall_t), -clip_h]) square([wall_t, clip_h]);
+    translate([0, -clip_h]) square([wall_t, clip_h]);
+    translate([-(channel_width + wall_t), -wall_t])
+      square([channel_width + 2 * wall_t, wall_t]);
+  }
+}
+
+module tongue_bar_2d(wall_t, tongue_top, tongue_depth_val) {
+  translate([wall_t, tongue_top - wall_t]) square([tongue_depth_val, wall_t]);
+}
+
 // ---------- Module: 2D profile (no guard_len) ----------
+// chamfer: corner relief size (mm); 0 = sharp edges; >0 bevels outer profile edges via offset.
 module gap_guard_profile_2d(
   gap_depth,
   tongue_margin,
@@ -24,30 +39,30 @@ module gap_guard_profile_2d(
   tongue_top = -(lid_bottom_below_rim + lid_clearance);
   tongue_bottom = tongue_top - wall_t;
 
-  union() {
-    // C-clip: back wall (glass side)
-    translate([-(channel_width + wall_t), -clip_h])
-      square([wall_t, clip_h]);
+  module profile_core() {
+    union() {
+      clip_channel_2d(channel_width, wall_t, clip_h);
+      tongue_bar_2d(wall_t, tongue_top, tongue_depth_val);
+      // Inner curtain (vertical sheet dropping into tank)
+      translate([wall_t + tongue_depth_val - wall_t, tongue_bottom - inner_drop])
+        square([wall_t, inner_drop + wall_t]);
+      translate([wall_t + tongue_depth_val - wall_t, tongue_bottom - inner_drop])
+        square([wall_t, inner_drop]);
+    }
+  }
 
-    // C-clip: front wall (tank side)
-    translate([0, -clip_h])
-      square([wall_t, clip_h]);
-
-    // C-clip: top bar closing the C
-    translate([-(channel_width + wall_t), -wall_t])
-      square([channel_width + 2 * wall_t, wall_t]);
-
-    // Under-lid tongue
-    translate([wall_t, tongue_top - wall_t])
-      square([tongue_depth_val, wall_t]);
-
-    // Inner curtain (vertical sheet dropping into tank)
-    translate([wall_t + tongue_depth_val - wall_t, tongue_bottom - inner_drop])
-      square([wall_t, inner_drop]);
+  if (chamfer > 0) {
+    // Bevel outer edges: shrink then expand with 45° chamfer
+    offset(delta = -chamfer)
+      offset(delta = chamfer, chamfer = true)
+        profile_core();
+  } else {
+    profile_core();
   }
 }
 
 // ---------- Module: 3D guard (linear_extrude along Z) ----------
+// chamfer: passed to profile; bevels outer 2D edges when > 0.
 module gap_guard(
   guard_len,
   gap_depth,
@@ -98,15 +113,10 @@ module gap_guard(
     translate([wall_t + tongue_depth_val - 0.1, y_plane_min, 0])
       cube([0.2, y_plane_span, guard_len]);
 
-    // Highlight clip channel (back wall, top bar, front wall)
-    # linear_extrude(height = guard_len) union() {
-      translate([-(channel_width + wall_t), -clip_h]) square([wall_t, clip_h]);
-      translate([0, -clip_h]) square([wall_t, clip_h]);
-      translate([-(channel_width + wall_t), -wall_t])
-        square([channel_width + 2 * wall_t, wall_t]);
+    // Highlight clip channel and tongue (reuse 2D helpers)
+    # linear_extrude(height = guard_len) {
+      clip_channel_2d(channel_width, wall_t, clip_h);
+      tongue_bar_2d(wall_t, tongue_top, tongue_depth_val);
     }
-    // Highlight tongue
-    # linear_extrude(height = guard_len)
-      translate([wall_t, tongue_top - wall_t]) square([tongue_depth_val, wall_t]);
   }
 }
