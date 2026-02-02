@@ -5,12 +5,26 @@
 - Lid bottom is ~4.0 mm below rim top edge.
 - Rear opening depth to cover ~29.0 mm, but varies with lid placement.
 - Part must clip on and block gap; no lid support needed.
+- Printer: 0.6 mm nozzle, 0.32 mm layer height, PETG, min wall 1.2 mm, clearance 0.2–0.6 mm.
+- Modeling: 2D profile in X–Y, extrude along +Z; origin (0,0) at rim inner back corner; +X into tank, -Y down.
+- Functional: clip + block only; lid compatible; support-free preferred; no minkowski by default.
+- Acceptance reminder: no straight-through opening > 6 mm (except end gaps); clip channel fits 4 mm glass with clip_clearance; lid fits without binding; renders without errors; no zero-thickness walls.
 
 ## 2) Decide modeling approach
 - Create a reusable 2D cross-section in the X-Y plane.
 - Extrude along Z by guard_len.
 - Keep the "models/" file as a thin wrapper; put the profile and main module in
   lib/project/.
+
+Approach confirmed:
+- Approach: Single 2D profile in X–Y (per spec coordinate system);
+  `linear_extrude(height = guard_len)` along +Z.
+- Module location: lib/project/gap_guard.scad with gap_guard_profile_2d(...)
+  and gap_guard(...).
+- Wrapper: models/gap_guard.scad — parameters at top, use <../lib/project/...>,
+  call to library module only.
+- Origin: Profile origin (0,0) = rim inner back corner (top of glass at tank
+  interior); +X into tank, -Y down.
 
 ## 3) Define profile strategy (2D)
 Profile features:
