@@ -44,7 +44,6 @@ module gap_guard_profile_2d(
   lid_t,
   lid_top_below_rim,
   lid_clearance,
-  inner_drop,
   chamfer = 0
 ) {
   d = gap_guard_derived(glass_t, clip_clearance, gap_depth, tongue_margin, lid_top_below_rim, lid_t, lid_clearance, wall_t);
@@ -58,9 +57,6 @@ module gap_guard_profile_2d(
     union() {
       clip_channel_2d(channel_width, wall_t, clip_h);
       tongue_bar_2d(wall_t, tongue_top, tongue_depth_val);
-      // Inner curtain (vertical sheet dropping into tank)
-      translate([wall_t + tongue_depth_val - wall_t, tongue_bottom - inner_drop])
-        square([wall_t, inner_drop + wall_t]);
     }
   }
 
@@ -87,7 +83,6 @@ module gap_guard(
   lid_t,
   lid_top_below_rim,
   lid_clearance,
-  inner_drop,
   chamfer = 0,
   debug = false
 ) {
@@ -109,7 +104,6 @@ module gap_guard(
       lid_t = lid_t,
       lid_top_below_rim = lid_top_below_rim,
       lid_clearance = lid_clearance,
-      inner_drop = inner_drop,
       chamfer = chamfer
     );
 
@@ -121,7 +115,7 @@ module gap_guard(
     // Reference plane: y = -lid_bottom_below_rim (lid bottom nominal)
     translate([x_min, -lid_bottom_below_rim - 0.1, 0]) cube([x_span, 0.2, guard_len]);
     // Reference plane: x = wall_t + tongue_depth_val (nominal coverage)
-    y_plane_min = tongue_bottom - inner_drop;
+    y_plane_min = tongue_bottom;
     y_plane_span = 0 - y_plane_min;
     translate([wall_t + tongue_depth_val - 0.1, y_plane_min, 0])
       cube([0.2, y_plane_span, guard_len]);

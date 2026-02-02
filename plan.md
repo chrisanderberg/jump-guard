@@ -37,8 +37,6 @@ Profile features:
   - tongue placed below lid bottom:
     - lid_bottom_below_rim = lid_top_below_rim + lid_t
     - tongue top at y <= -(lid_bottom_below_rim + lid_clearance)
-- An inner vertical curtain (blocking sheet) dropping into the tank:
-  - thickness wall_t, drop inner_drop
 
 Corner handling:
 - Add simple chamfers/reliefs (chamfer parameter) to reduce stress and sharp
@@ -64,7 +62,6 @@ Add cases:
 - clip_clearance sweep: 0.2 / 0.4 / 0.6
 - wall_t = 1.2 / 1.6 / 2.4
 - gap_depth = 25 / 29 / 33 with tongue_margin fixed
-- inner_drop = 15 / 25 / 40
 
 ## Assumptions
 - The lid position is consistent enough that a tongue placed below the lid

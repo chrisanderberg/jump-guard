@@ -89,8 +89,6 @@ Core geometry:
 - lid_top_below_rim = 1.0 (>= 0; measured approx)
 - lid_clearance = 0.5 (>= 0.2)
   - Vertical clearance between the under-lid tongue and the lid bottom.
-- inner_drop = 20.0 (>= 10)
-  - How far the inner blocking curtain extends downward into the tank.
 - chamfer = 0.6 (>= 0)
   - Simple corner relief/chamfer size applied where helpful (0 disables).
   - Chosen as a whole multiple of nozzle diameter: chamfer = k × nozzle_diameter;
