@@ -49,9 +49,7 @@ module gap_guard_profile_2d(
   d = gap_guard_derived(glass_t, clip_clearance, gap_depth, tongue_margin, lid_top_below_rim, lid_t, lid_clearance, wall_t);
   channel_width = d[0];
   tongue_depth_val = d[1];
-  lid_bottom_below_rim = d[2];
   tongue_top = d[3];
-  tongue_bottom = d[4];
 
   module profile_core() {
     union() {
