@@ -17,6 +17,21 @@ module tongue_bar_2d(wall_t, tongue_top, tongue_depth_val) {
   translate([wall_t, tongue_top - wall_t]) square([tongue_depth_val, wall_t]);
 }
 
+// ---------- Derived values (single source of truth) ----------
+// Returns [channel_width, tongue_depth_val, lid_bottom_below_rim, tongue_top, tongue_bottom].
+// channel_width: clip channel inner width (glass_t + clip_clearance).
+// tongue_depth_val: depth of tongue bar into gap (gap_depth - tongue_margin).
+// lid_bottom_below_rim: lid bottom Y position below rim (lid_top_below_rim + lid_t).
+// tongue_top: Y coordinate of top of tongue bar, below rim (negative).
+// tongue_bottom: Y coordinate of bottom of tongue bar (tongue_top - wall_t).
+function gap_guard_derived(glass_t, clip_clearance, gap_depth, tongue_margin, lid_top_below_rim, lid_t, lid_clearance, wall_t) = let(
+  channel_width = glass_t + clip_clearance,
+  tongue_depth_val = gap_depth - tongue_margin,
+  lid_bottom_below_rim = lid_top_below_rim + lid_t,
+  tongue_top = -(lid_bottom_below_rim + lid_clearance),
+  tongue_bottom = tongue_top - wall_t
+) [channel_width, tongue_depth_val, lid_bottom_below_rim, tongue_top, tongue_bottom];
+
 // ---------- Module: 2D profile (no guard_len) ----------
 // chamfer: corner relief size (mm); 0 = sharp edges; >0 bevels outer profile edges via offset.
 module gap_guard_profile_2d(
@@ -32,12 +47,12 @@ module gap_guard_profile_2d(
   inner_drop,
   chamfer = 0
 ) {
-  // Derived
-  channel_width = glass_t + clip_clearance;
-  tongue_depth_val = gap_depth - tongue_margin;
-  lid_bottom_below_rim = lid_top_below_rim + lid_t;
-  tongue_top = -(lid_bottom_below_rim + lid_clearance);
-  tongue_bottom = tongue_top - wall_t;
+  d = gap_guard_derived(glass_t, clip_clearance, gap_depth, tongue_margin, lid_top_below_rim, lid_t, lid_clearance, wall_t);
+  channel_width = d[0];
+  tongue_depth_val = d[1];
+  lid_bottom_below_rim = d[2];
+  tongue_top = d[3];
+  tongue_bottom = d[4];
 
   module profile_core() {
     union() {
@@ -46,8 +61,6 @@ module gap_guard_profile_2d(
       // Inner curtain (vertical sheet dropping into tank)
       translate([wall_t + tongue_depth_val - wall_t, tongue_bottom - inner_drop])
         square([wall_t, inner_drop + wall_t]);
-      translate([wall_t + tongue_depth_val - wall_t, tongue_bottom - inner_drop])
-        square([wall_t, inner_drop]);
     }
   }
 
@@ -78,12 +91,12 @@ module gap_guard(
   chamfer = 0,
   debug = false
 ) {
-  // Derived (used for debug reference planes and highlights)
-  channel_width = glass_t + clip_clearance;
-  tongue_depth_val = gap_depth - tongue_margin;
-  lid_bottom_below_rim = lid_top_below_rim + lid_t;
-  tongue_top = -(lid_bottom_below_rim + lid_clearance);
-  tongue_bottom = tongue_top - wall_t;
+  d = gap_guard_derived(glass_t, clip_clearance, gap_depth, tongue_margin, lid_top_below_rim, lid_t, lid_clearance, wall_t);
+  channel_width = d[0];
+  tongue_depth_val = d[1];
+  lid_bottom_below_rim = d[2];
+  tongue_top = d[3];
+  tongue_bottom = d[4];
 
   linear_extrude(height = guard_len)
     gap_guard_profile_2d(
