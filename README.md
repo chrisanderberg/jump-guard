@@ -10,15 +10,15 @@ A 3D-printable rear gap guard for rimless aquariums. The part covers the opening
 
 | Path | Purpose |
 |------|--------|
-| `spec.md` | Project spec and requirements (authoritative “what”) |
-| `plan.md` | Implementation plan and assumptions |
-| `agents.md` | Workflow and conventions for AI-assisted development |
+| `PROJECT.md` | Context, goals, and notes that do not belong in requirements |
+| `REQUIREMENTS.md` | Hard and soft requirements for the part |
+| `AGENTS.md` | Minimal workflow instructions for coding agents |
 | `openscad-cli.md` | Headless OpenSCAD on macOS (export STL, run checks) |
 | `lib/project/` | Reusable OpenSCAD modules (e.g. `util.scad`) |
 | `lib/vendor/` | Third-party libraries (optional) |
 | `models/` | Top-level model files (thin wrappers; main guard: `gap_guard.scad` when present) |
 | `tests/` | Render/validation matrix (`render-matrix.md`) |
-| `exports/` | Generated STL/3MF (gitignored) |
+| `exports/` | Generated STL/3MF and render test outputs (gitignored) |
 
 ## Quick start
 
@@ -28,7 +28,8 @@ A 3D-printable rear gap guard for rimless aquariums. The part covers the opening
 
 ## Headless export (macOS)
 
-Use the OpenSCAD binary inside the app bundle so Qt finds its libraries. See **openscad-cli.md** for full details.
+Use the OpenSCAD binary inside the app bundle so Qt finds its libraries. See
+**openscad-cli.md** for the project-local command examples.
 
 Example (adjust app path/version to match your install):
 
@@ -42,14 +43,14 @@ Example (adjust app path/version to match your install):
 
 ## Conventions
 
-- **Docs:** kebab-case (e.g. `render-matrix.md`, `style-guide.md`)
+- **Docs:** kebab-case (e.g. `render-matrix.md`, `requirements.md`)
 - **OpenSCAD:** snake_case (e.g. `gap_guard.scad`, `util.scad`)
-- **Spec-driven:** Implement against `spec.md`; do not change `spec.md` unless the user explicitly asks. Record assumptions in `plan.md`.
+- **Requirements-driven:** Keep binding constraints in `REQUIREMENTS.md` and general context in `PROJECT.md`.
+- **Artifacts:** Keep generated meshes in `exports/`, not next to source `.scad` files.
 
 ## References
 
-- `spec.md` — dimensions, parameters, acceptance criteria
-- `plan.md` — profile strategy, modules, validation cases
-- `openscad-api.md` — OpenSCAD quick reference (non-exhaustive)
-- `style-guide.md` — Naming and style for this repo
-- `deps.md` — Third-party dependencies (none yet)
+- `PROJECT.md` — design context and modeling notes
+- `REQUIREMENTS.md` — fit, printability, and structure constraints
+- `openscad-cli.md` — CLI export notes
+- `tests/render-matrix.md` — render validation cases
